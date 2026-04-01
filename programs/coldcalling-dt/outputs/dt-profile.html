@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dt-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeepThought — Scientific Execution</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ── Design Tokens ── */
+    :root {
+      --dt-blue: #0033ff;
+      --dt-text: #000000;
+      --dt-textMuted: #555555;
+      --dt-textDim: #999999;
+      --dt-bg: #ffffff;
+      --dt-bgDeep: #f8f8f8;
+      --dt-surfaceAlt: #fafafa;
+      --dt-border: #e5e5e5;
+      --dt-borderSubtle: #f0f0f0;
+      --dt-red: #c62828;
+      --dt-green: #2e7d32;
+      --dt-space-1: 4px;
+      --dt-space-2: 8px;
+      --dt-space-3: 12px;
+      --dt-space-4: 16px;
+      --dt-space-5: 20px;
+      --dt-space-6: 24px;
+      --dt-space-8: 32px;
+      --dt-space-10: 40px;
+      --dt-radius-sm: 3px;
+      --dt-radius: 5px;
+      --dt-radius-md: 8px;
+      --dt-radius-lg: 12px;
+      --dt-ease: cubic-bezier(0.4, 0, 0.2, 1);
+      --dt-motion: 180ms;
+      --dt-max-width: 800px;
+    }
+
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--dt-text);
+      background: var(--dt-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Scroll Progress ── */
+    #scroll-progress {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      z-index: 100;
+      display: flex;
+      gap: 2px;
+      background: var(--dt-borderSubtle);
+    }
+    .progress-seg {
+      height: 100%;
+      flex: 1;
+      background: var(--dt-borderSubtle);
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-seg-fill {
+      position: absolute;
+      top: 0; left: 0;
+      height: 100%;
+      width: 0%;
+      background: var(--dt-blue);
+      transition: width 80ms linear;
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: var(--dt-max-width);
+      margin: 0 auto;
+      padding: 0 var(--dt-space-5);
+    }
+    @media (min-width: 768px) {
+      .container { padding: 0 var(--dt-space-8); }
+    }
+    .panel {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--dt-borderSubtle);
+    }
+    .panel:last-of-type { border-bottom: none; }
+    @media (min-width: 768px) {
+      .panel { padding: 88px 0; }
+    }
+
+    /* ── Act Divider ── */
+    .act-divider {
+      padding: var(--dt-space-8) 0 var(--dt-space-4);
+      background: var(--dt-bgDeep);
+      border-top: 1px solid var(--dt-border);
+      border-bottom: 1px solid var(--dt-border);
+    }
+    .act-label {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--dt-textDim);
+      display: flex;
+      align-items: center;
+      gap: var(--dt-space-4);
+    }
+    .act-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--dt-border);
+    }
+
+    /* ── Hero ── */
+    #panel-1 {
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      padding: 80px 0 64px;
+    }
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dt-blue);
+      margin-bottom: var(--dt-space-5);
+    }
+    .hero-headline {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.75rem, 5vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--dt-text);
+      margin-bottom: var(--dt-space-5);
+      max-width: 680px;
+    }
+    .hero-subline {
+      font-size: 1.0625rem;
+      color: var(--dt-textMuted);
+      line-height: 1.6;
+      max-width: 560px;
+      margin-bottom: var(--dt-space-10);
+    }
+    .hero-subline strong { font-weight: 600; color: var(--dt-text); }
+
+    /* ── SVG Wrapper ── */
+    .svg-wrapper {
+      margin: var(--dt-space-8) 0;
+      overflow-x: auto;
+    }
+    .svg-wrapper svg { display: block; max-width: 100%; height: auto; }
+
+    /* ── Typography ── */
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dt-blue);
+      margin-bottom: var(--dt-space-4);
+    }
+    .section-headline {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.375rem, 3.5vw, 1.875rem);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--dt-text);
+      margin-bottom: var(--dt-space-6);
+    }
+    .body-text {
+      font-size: 0.9375rem;
+      color: var(--dt-textMuted);
+      line-height: 1.75;
+      margin-bottom: var(--dt-space-5);
+    }
+    .body-text:last-child { margin-bottom: 0; }
+    .body-text strong { font-weight: 600; color: var(--dt-text); }
+
+    /* ── Provocation ── */
+    .provocation {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--dt-text);
+      padding: var(--dt-space-6) 0;
+      border-top: 2px solid var(--dt-blue);
+      border-bottom: 1px solid var(--dt-borderSubtle);
+      margin: var(--dt-space-8) 0;
+      line-height: 1.5;
+    }
+
+    /* ── Callout ── */
+    .callout {
+      padding: var(--dt-space-6) 0;
+      margin: var(--dt-space-8) 0;
+      border-top: 1px solid var(--dt-borderSubtle);
+    }
+    .callout-number {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.875rem, 6vw, 2.75rem);
+      font-weight: 800;
+      color: var(--dt-blue);
+      margin-bottom: var(--dt-space-3);
+      line-height: 1;
+    }
+    .callout-label {
+      font-size: 0.9375rem;
+      color: var(--dt-textMuted);
+      line-height: 1.65;
+      max-width: 560px;
+    }
+
+    /* ── Force Cards ── */
+    .force-cards {
+      display: flex;
+      flex-direction: column;
+      gap: var(--dt-space-3);
+      margin: var(--dt-space-8) 0;
+    }
+    .force-card {
+      background: var(--dt-surfaceAlt);
+      border: 1px solid var(--dt-border);
+      border-radius: var(--dt-radius-md);
+      padding: var(--dt-space-5) var(--dt-space-6);
+      border-left: 3px solid var(--dt-blue);
+    }
+    .force-name {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--dt-text);
+      margin-bottom: var(--dt-space-2);
+    }
+    .force-desc {
+      font-size: 0.875rem;
+      color: var(--dt-textMuted);
+      line-height: 1.65;
+    }
+
+    /* ── Punchline ── */
+    .punchline {
+      margin: var(--dt-space-8) 0 0;
+      padding: var(--dt-space-8) 0;
+      border-top: 1px solid var(--dt-border);
+    }
+    .punchline-text {
+      font-size: 1.125rem;
+      font-weight: 500;
+      color: var(--dt-text);
+      line-height: 1.6;
+      font-style: italic;
+      margin-bottom: var(--dt-space-4);
+    }
+    .punchline-close {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--dt-blue);
+    }
+
+    /* ── Scenarios ── */
+    .scenario-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--dt-space-6);
+      margin: var(--dt-space-8) 0;
+    }
+    .scenario-item {
+      padding-left: var(--dt-space-5);
+      border-left: 2px solid var(--dt-borderSubtle);
+    }
+    .scenario-before {
+      font-size: 0.875rem;
+      color: var(--dt-textDim);
+      text-decoration: line-through;
+      margin-bottom: var(--dt-space-2);
+    }
+    .scenario-arrow {
+      font-size: 0.75rem;
+      color: var(--dt-blue);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--dt-space-2);
+      text-transform: uppercase;
+    }
+    .scenario-after {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--dt-text);
+      line-height: 1.6;
+    }
+
+    /* ── Number Feature ── */
+    .number-feature {
+      margin: var(--dt-space-10) 0 0;
+      padding: var(--dt-space-8) 0 0;
+      border-top: 1px solid var(--dt-border);
+    }
+    .number-comparison {
+      display: flex;
+      align-items: baseline;
+      gap: var(--dt-space-4);
+      flex-wrap: wrap;
+      margin: var(--dt-space-6) 0 var(--dt-space-4);
+    }
+    .number-large {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2.25rem, 8vw, 4rem);
+      font-weight: 800;
+      color: var(--dt-blue);
+      line-height: 1;
+    }
+    .number-large.dim { color: var(--dt-text); }
+    .number-vs {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--dt-textDim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .number-context {
+      font-size: 0.875rem;
+      color: var(--dt-textMuted);
+      max-width: 480px;
+      line-height: 1.55;
+      margin-bottom: var(--dt-space-3);
+    }
+    .proof-link {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--dt-textMuted);
+    }
+
+    /* ── Steps ── */
+    .steps-list {
+      margin: var(--dt-space-8) 0;
+    }
+    .step-item {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 0 var(--dt-space-5);
+      position: relative;
+    }
+    .step-item:not(:last-child) { padding-bottom: var(--dt-space-6); }
+    .step-connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 4px;
+    }
+    .step-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--dt-blue);
+      flex-shrink: 0;
+    }
+    .step-line {
+      width: 2px;
+      flex: 1;
+      background: var(--dt-border);
+      margin-top: var(--dt-space-2);
+    }
+    .step-item:last-child .step-line { display: none; }
+    .step-name {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--dt-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: var(--dt-space-2);
+    }
+    .step-desc {
+      font-size: 0.9375rem;
+      color: var(--dt-textMuted);
+      line-height: 1.7;
+    }
+
+    /* ── Proof Stories ── */
+    .proof-stories {
+      display: flex;
+      flex-direction: column;
+      gap: var(--dt-space-8);
+      margin: var(--dt-space-8) 0;
+    }
+    .proof-story {
+      background: var(--dt-bgDeep);
+      border-radius: var(--dt-radius-lg);
+      padding: var(--dt-space-8);
+      border: 1px solid var(--dt-border);
+    }
+    .proof-company {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--dt-textDim);
+      margin-bottom: var(--dt-space-4);
+    }
+    .proof-result {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.5rem, 4vw, 2.25rem);
+      font-weight: 800;
+      color: var(--dt-blue);
+      margin-bottom: var(--dt-space-5);
+      line-height: 1.1;
+    }
+    .proof-narrative {
+      font-size: 0.9375rem;
+      color: var(--dt-textMuted);
+      line-height: 1.7;
+      margin-bottom: var(--dt-space-3);
+    }
+    .proof-narrative:last-of-type { margin-bottom: 0; }
+    .proof-close {
+      margin-top: var(--dt-space-8);
+      padding-top: var(--dt-space-6);
+      border-top: 1px solid var(--dt-border);
+      font-size: 0.9375rem;
+      font-style: italic;
+      color: var(--dt-text);
+      font-weight: 500;
+      line-height: 1.7;
+    }
+
+    /* ── Team ── */
+    .team-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--dt-space-5);
+      margin: var(--dt-space-8) 0;
+    }
+    .team-member {
+      background: var(--dt-surfaceAlt);
+      border: 1px solid var(--dt-border);
+      border-radius: var(--dt-radius-lg);
+      padding: var(--dt-space-6);
+    }
+    .member-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--dt-text);
+      margin-bottom: 2px;
+    }
+    .member-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--dt-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: var(--dt-space-5);
+    }
+    .member-role {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--dt-text);
+      line-height: 1.65;
+      padding: var(--dt-space-4) var(--dt-space-5);
+      background: var(--dt-bg);
+      border-radius: var(--dt-radius);
+      border-left: 3px solid var(--dt-blue);
+      margin-bottom: var(--dt-space-4);
+    }
+    .role-label {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--dt-blue);
+      display: block;
+      margin-bottom: var(--dt-space-2);
+    }
+    details.member-creds summary {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--dt-textDim);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: var(--dt-space-2);
+      padding: var(--dt-space-2) 0;
+      transition: color var(--dt-motion) var(--dt-ease);
+      user-select: none;
+    }
+    details.member-creds summary::-webkit-details-marker { display: none; }
+    details.member-creds summary::before {
+      content: '▸';
+      font-size: 0.625rem;
+      transition: transform var(--dt-motion) var(--dt-ease);
+      display: inline-block;
+    }
+    details[open].member-creds summary::before { transform: rotate(90deg); }
+    details.member-creds summary:hover { color: var(--dt-text); }
+    .creds-content {
+      padding: var(--dt-space-4) 0 var(--dt-space-2);
+      font-size: 0.8125rem;
+      color: var(--dt-textMuted);
+      line-height: 1.65;
+    }
+
+    /* ── How It Works ── */
+    .rhythm-list {
+      margin: var(--dt-space-8) 0;
+    }
+    .rhythm-item {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      gap: var(--dt-space-4);
+      align-items: baseline;
+      padding: var(--dt-space-4) 0;
+      border-bottom: 1px solid var(--dt-borderSubtle);
+    }
+    .rhythm-item:last-child { border-bottom: none; }
+    .rhythm-day {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--dt-blue);
+    }
+    .rhythm-action {
+      font-size: 0.9375rem;
+      color: var(--dt-textMuted);
+      line-height: 1.65;
+    }
+    .isolated-line {
+      margin: var(--dt-space-8) 0 0;
+      padding: var(--dt-space-5) 0;
+      border-top: 1px solid var(--dt-borderSubtle);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: var(--dt-text);
+    }
+
+    /* ── Pilot ── */
+    .pilot-numbers {
+      display: flex;
+      gap: var(--dt-space-10);
+      flex-wrap: wrap;
+      margin: var(--dt-space-8) 0;
+      padding: var(--dt-space-8) 0;
+      border-top: 2px solid var(--dt-blue);
+      border-bottom: 2px solid var(--dt-blue);
+    }
+    .pilot-number .num {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.75rem, 5vw, 2.5rem);
+      font-weight: 800;
+      color: var(--dt-blue);
+      display: block;
+      line-height: 1;
+    }
+    .pilot-number .label {
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--dt-textDim);
+      font-weight: 700;
+      margin-top: 4px;
+      display: block;
+    }
+    .binary-outcome {
+      background: var(--dt-bgDeep);
+      border: 1px solid var(--dt-border);
+      border-radius: var(--dt-radius-md);
+      padding: var(--dt-space-6);
+      margin: var(--dt-space-8) 0;
+    }
+    .outcome-label {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--dt-textDim);
+      margin-bottom: var(--dt-space-4);
+    }
+    .outcome-item {
+      display: flex;
+      gap: var(--dt-space-3);
+      margin-bottom: var(--dt-space-4);
+    }
+    .outcome-item:last-child { margin-bottom: 0; }
+    .outcome-icon {
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .outcome-icon.success { color: var(--dt-green); }
+    .outcome-icon.data { color: var(--dt-blue); }
+    .outcome-text {
+      font-size: 0.9375rem;
+      color: var(--dt-textMuted);
+      line-height: 1.6;
+    }
+
+    /* ── Emotional Close ── */
+    #panel-10 {
+      background: var(--dt-bgDeep);
+      padding-bottom: 120px;
+    }
+    .close-headline {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.5rem, 4vw, 2.125rem);
+      font-weight: 700;
+      color: var(--dt-text);
+      line-height: 1.3;
+      margin-bottom: var(--dt-space-8);
+    }
+    .close-para {
+      font-size: 1rem;
+      color: var(--dt-textMuted);
+      line-height: 1.75;
+      margin-bottom: var(--dt-space-8);
+      max-width: 640px;
+    }
+    .cta-block {
+      background: var(--dt-bg);
+      border: 1px solid var(--dt-border);
+      border-radius: var(--dt-radius-lg);
+      padding: var(--dt-space-8);
+      margin-top: var(--dt-space-8);
+    }
+    .cta-offer-label {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--dt-blue);
+      margin-bottom: var(--dt-space-4);
+    }
+    .cta-offer {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--dt-text);
+      line-height: 1.4;
+      margin-bottom: var(--dt-space-5);
+    }
+    .cta-body {
+      font-size: 0.9375rem;
+      color: var(--dt-textMuted);
+      line-height: 1.7;
+      margin-bottom: var(--dt-space-6);
+    }
+    .cta-contact {
+      display: flex;
+      flex-direction: column;
+      gap: var(--dt-space-2);
+      padding-top: var(--dt-space-5);
+      border-top: 1px solid var(--dt-borderSubtle);
+    }
+    .cta-name {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--dt-text);
+    }
+    .cta-email-link {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--dt-blue);
+      text-decoration: none;
+      border-bottom: 1.5px solid var(--dt-blue);
+      padding-bottom: 1px;
+      display: inline-block;
+      transition: opacity var(--dt-motion) var(--dt-ease);
+    }
+    .cta-email-link:hover { opacity: 0.7; }
+
+    /* ── Floating CTA ── */
+    #floating-cta {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--dt-bg);
+      border-top: 1px solid var(--dt-border);
+      padding: var(--dt-space-3) var(--dt-space-5);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--dt-space-4);
+      transform: translateY(100%);
+      opacity: 0;
+      transition: transform 220ms var(--dt-ease), opacity 220ms var(--dt-ease);
+      box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.06);
+      pointer-events: none;
+    }
+    #floating-cta.visible {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .floating-cta-text {
+      font-size: 0.875rem;
+      color: var(--dt-textMuted);
+      min-width: 0;
+    }
+    .floating-cta-text strong {
+      display: block;
+      font-weight: 600;
+      color: var(--dt-text);
+      font-size: 0.9375rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .floating-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--dt-space-2);
+      background: var(--dt-blue);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 10px var(--dt-space-5);
+      border-radius: var(--dt-radius);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: opacity var(--dt-motion) var(--dt-ease);
+    }
+    .floating-cta-btn:hover { opacity: 0.85; }
+
+    /* ── Print ── */
+    @media print {
+      #floating-cta, #scroll-progress { display: none !important; }
+      .panel { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Scroll Progress -->
+<div id="scroll-progress" aria-hidden="true">
+  <div class="progress-seg"><div class="progress-seg-fill" id="fill-1"></div></div>
+  <div class="progress-seg"><div class="progress-seg-fill" id="fill-2"></div></div>
+  <div class="progress-seg"><div class="progress-seg-fill" id="fill-3"></div></div>
+</div>
+
+<!-- ════════════════════════════════════
+     ACT 1 — THE SELL
+     ════════════════════════════════════ -->
+
+<!-- Panel 1: Hero -->
+<section id="panel-1" class="panel" data-act="1">
+  <div class="container">
+    <p class="hero-eyebrow">DeepThought</p>
+    <h1 class="hero-headline">Your R&amp;D runs on hypothesis testing. Maybe business execution doesn't.</h1>
+    <p class="hero-subline"><strong>Scientific Execution</strong> — hypothesize, test, measure, iterate. The same method your R&amp;D uses, applied to business.</p>
+
+    <!-- SVG 1: Track 1 / Track 2 -->
+    <div class="svg-wrapper">
+      <svg viewBox="0 0 600 172" xmlns="http://www.w3.org/2000/svg" role="img"
+           aria-label="Two tracks: Track 1, the running business, is a continuous solid line. Track 2, new initiatives, is dashed with stall points where execution stops.">
+
+        <!-- Track 1 label -->
+        <text x="0" y="16" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#555555" letter-spacing="0.08em">TRACK 1 — RUNNING BUSINESS</text>
+        <!-- Track 1 line -->
+        <line x1="0" y1="34" x2="600" y2="34" stroke="#0033ff" stroke-width="2.5"/>
+        <!-- Track 1 milestones -->
+        <circle cx="90"  cy="34" r="4" fill="#0033ff"/>
+        <circle cx="240" cy="34" r="4" fill="#0033ff"/>
+        <circle cx="400" cy="34" r="4" fill="#0033ff"/>
+        <circle cx="555" cy="34" r="4" fill="#0033ff"/>
+        <!-- Quarter labels -->
+        <text x="90"  y="50" font-family="'DM Sans', sans-serif" font-size="9" fill="#0033ff" text-anchor="middle">Q1</text>
+        <text x="240" y="50" font-family="'DM Sans', sans-serif" font-size="9" fill="#0033ff" text-anchor="middle">Q2</text>
+        <text x="400" y="50" font-family="'DM Sans', sans-serif" font-size="9" fill="#0033ff" text-anchor="middle">Q3</text>
+        <text x="555" y="50" font-family="'DM Sans', sans-serif" font-size="9" fill="#0033ff" text-anchor="middle">Q4</text>
+
+        <!-- Track 2 label -->
+        <text x="0" y="86" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#555555" letter-spacing="0.08em">TRACK 2 — NEW INITIATIVES</text>
+        <!-- Track 2 active segments -->
+        <line x1="0"   y1="106" x2="130" y2="106" stroke="#999999" stroke-width="2" stroke-dasharray="7 5"/>
+        <line x1="175" y1="106" x2="310" y2="106" stroke="#999999" stroke-width="2" stroke-dasharray="7 5"/>
+        <line x1="355" y1="106" x2="440" y2="106" stroke="#999999" stroke-width="2" stroke-dasharray="7 5"/>
+        <!-- Stall point 1 -->
+        <circle cx="152" cy="106" r="7" fill="none" stroke="#c62828" stroke-width="1.5"/>
+        <line x1="148" y1="102" x2="156" y2="110" stroke="#c62828" stroke-width="1.5"/>
+        <line x1="156" y1="102" x2="148" y2="110" stroke="#c62828" stroke-width="1.5"/>
+        <text x="152" y="126" font-family="'DM Sans', sans-serif" font-size="9" fill="#c62828" text-anchor="middle">stalled</text>
+        <!-- Stall point 2 -->
+        <circle cx="333" cy="106" r="7" fill="none" stroke="#c62828" stroke-width="1.5"/>
+        <line x1="329" y1="102" x2="337" y2="110" stroke="#c62828" stroke-width="1.5"/>
+        <line x1="337" y1="102" x2="329" y2="110" stroke="#c62828" stroke-width="1.5"/>
+        <text x="333" y="126" font-family="'DM Sans', sans-serif" font-size="9" fill="#c62828" text-anchor="middle">stalled</text>
+        <!-- Trailing dots -->
+        <circle cx="465" cy="106" r="3" fill="#dddddd"/>
+        <circle cx="485" cy="106" r="3" fill="#dddddd"/>
+        <circle cx="505" cy="106" r="3" fill="#dddddd"/>
+
+        <!-- Legend footnote -->
+        <text x="0" y="160" font-family="'DM Sans', sans-serif" font-size="9" fill="#999999">
+          Track 1 runs. Track 2 stalls. Both compete for the same people and bandwidth.
+        </text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- Panel 2: Two-Track Problem -->
+<section id="panel-2" class="panel" data-act="1">
+  <div class="container">
+    <p class="section-label">The Two-Track Problem</p>
+    <h2 class="section-headline">Your running business works.<br>Your new initiatives aren't moving.</h2>
+
+    <p class="body-text">You are growing at 20-30% CAGR. You want to grow further. You want to meet your targets — revenue, delivery, customer satisfaction. And you want to do it with three constraints: minimal additional capital, minimal risk to running operations, and stakeholders aligned. Your running business (Track 1) works. Your team knows how to run it. That is not the challenge.</p>
+
+    <p class="body-text">The challenge is Track 2 — the new initiatives. A new revenue stream, a new market, a process redesign, a delivery cycle that needs to be faster, a customer satisfaction metric that needs to improve. These are where your next phase of growth lives. The ideas are sound. What is missing is the system to move them from idea to result.</p>
+
+    <div class="provocation">
+      Count your Track 2 initiatives. How many are moving? How many have been at the same stage for 6 months or more?
+    </div>
+
+    <p class="body-text">Now imagine those stuck initiatives were running — with the same scientific discipline your R&D uses. A new market that gets you ₹50L revenue in year one because someone designed the first 10 sales calls and tested them until the conversion worked. A process running 2 days faster per cycle because the handoffs between departments were redesigned. If these initiatives run well, Track 1 and Track 2 stop competing for the same bandwidth.</p>
+
+    <div class="callout">
+      <div class="callout-number">₹1.5 – 2.5Cr</div>
+      <div class="callout-label">If you have 5 initiatives and each one represents ₹30-50L in annual revenue or savings — that is ₹1.5-2.5Cr in additional growth per year. Not from new ideas. From ideas you already have, run with the same scientific rigour as your R&amp;D.</div>
+    </div>
+
+    <p class="body-text">Companies like yours that applied Scientific Execution — their stuck initiatives started producing results in weeks, not months. The difference was not harder work. It was a scientific system: diagnose, design, test, measure, iterate.</p>
+  </div>
+</section>
+
+<!-- Panel 3: The 5 Forces -->
+<section id="panel-3" class="panel" data-act="1">
+  <div class="container">
+    <p class="section-label">The Scientific Diagnosis</p>
+    <h2 class="section-headline">This is not a people problem.</h2>
+
+    <p class="body-text">Research across 35+ organisations found the same pattern: when new initiatives share people, budgets, and review systems with the running business, the running business wins every time. It is bigger. It is more urgent. It has existing customers waiting.</p>
+
+    <!-- SVG 2: 5 Forces -->
+    <div class="svg-wrapper">
+      <svg viewBox="0 0 580 300" xmlns="http://www.w3.org/2000/svg" role="img"
+           aria-label="Five structural forces pressing inward on every new initiative: Competing priorities, Wrong measurement, No cross-functional owner, Safe to do nothing, and Silent agreement no action.">
+
+        <!-- Central box -->
+        <rect x="200" y="118" width="180" height="64" rx="6" fill="#0033ff"/>
+        <text x="290" y="144" font-family="'DM Sans', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">New Initiative</text>
+        <text x="290" y="162" font-family="'DM Sans', sans-serif" font-size="10" fill="rgba(255,255,255,0.75)" text-anchor="middle">under structural pressure</text>
+
+        <!-- Arrow 1: Top — Competing priorities -->
+        <line x1="290" y1="36" x2="290" y2="114" stroke="#c62828" stroke-width="2"/>
+        <polygon points="290,118 285,108 295,108" fill="#c62828"/>
+        <text x="290" y="14"  font-family="'DM Sans', sans-serif" font-size="10.5" font-weight="600" fill="#c62828" text-anchor="middle">Competing</text>
+        <text x="290" y="28"  font-family="'DM Sans', sans-serif" font-size="10.5" font-weight="600" fill="#c62828" text-anchor="middle">priorities</text>
+
+        <!-- Arrow 2: Bottom — Safe to do nothing -->
+        <line x1="290" y1="262" x2="290" y2="186" stroke="#c62828" stroke-width="2"/>
+        <polygon points="290,182 285,192 295,192" fill="#c62828"/>
+        <text x="290" y="276" font-family="'DM Sans', sans-serif" font-size="10.5" font-weight="600" fill="#c62828" text-anchor="middle">Safe to do</text>
+        <text x="290" y="290" font-family="'DM Sans', sans-serif" font-size="10.5" font-weight="600" fill="#c62828" text-anchor="middle">nothing</text>
+
+        <!-- Arrow 3: Left — Wrong measurement -->
+        <line x1="44" y1="150" x2="196" y2="150" stroke="#c62828" stroke-width="2"/>
+        <polygon points="200,150 190,145 190,155" fill="#c62828"/>
+        <text x="22" y="138" font-family="'DM Sans', sans-serif" font-size="10.5" font-weight="600" fill="#c62828" text-anchor="middle">Wrong</text>
+        <text x="22" y="152" font-family="'DM Sans', sans-serif" font-size="10.5" font-weight="600" fill="#c62828" text-anchor="middle">measure-</text>
+        <text x="22" y="166" font-family="'DM Sans', sans-serif" font-size="10.5" font-weight="600" fill="#c62828" text-anchor="middle">ment</text>
+
+        <!-- Arrow 4: Right — Silent agreement no action -->
+        <line x1="536" y1="150" x2="384" y2="150" stroke="#c62828" stroke-width="2"/>
+        <polygon points="380,150 390,145 390,155" fill="#c62828"/>
+        <text x="558" y="138" font-family="'DM Sans', sans-serif" font-size="10.5" font-weight="600" fill="#c62828" text-anchor="middle">Silent</text>
+        <text x="558" y="152" font-family="'DM Sans', sans-serif" font-size="10.5" font-weight="600" fill="#c62828" text-anchor="middle">agreement,</text>
+        <text x="558" y="166" font-family="'DM Sans', sans-serif" font-size="10.5" font-weight="600" fill="#c62828" text-anchor="middle">no action</text>
+
+        <!-- Arrow 5: Top-left diagonal — No cross-functional owner -->
+        <line x1="88" y1="56" x2="198" y2="122" stroke="#c62828" stroke-width="2"/>
+        <polygon points="202,124 192,115 200,110" fill="#c62828"/>
+        <text x="52" y="32" font-family="'DM Sans', sans-serif" font-size="10.5" font-weight="600" fill="#c62828" text-anchor="middle">No cross-</text>
+        <text x="52" y="46" font-family="'DM Sans', sans-serif" font-size="10.5" font-weight="600" fill="#c62828" text-anchor="middle">functional</text>
+        <text x="52" y="60" font-family="'DM Sans', sans-serif" font-size="10.5" font-weight="600" fill="#c62828" text-anchor="middle">owner</text>
+      </svg>
+    </div>
+
+    <div class="force-cards">
+      <div class="force-card">
+        <div class="force-name">1. Competing priorities</div>
+        <div class="force-desc">The person assigned to the new initiative also has five other responsibilities. What is urgent today wins over what is important for next quarter.</div>
+      </div>
+      <div class="force-card">
+        <div class="force-name">2. Wrong measurement</div>
+        <div class="force-desc">The initiative is not in their KPIs. If the sales team's KPI is revenue from their own leads, they will not work marketing-generated leads — even if the company spent ₹10L generating them.</div>
+      </div>
+      <div class="force-card">
+        <div class="force-name">3. No cross-functional owner</div>
+        <div class="force-desc">The initiative needs Sales + Marketing + Delivery to work together. The org chart has them in separate departments. Nobody owns the outcome that needs all three.</div>
+      </div>
+      <div class="force-card">
+        <div class="force-name">4. Safe to do nothing</div>
+        <div class="force-desc">The old way is safe. The new way might fail. If I try the new approach and it does not work, I get blamed. If I keep doing what I have always done, nobody notices.</div>
+      </div>
+      <div class="force-card">
+        <div class="force-name">5. Silent agreement, no action</div>
+        <div class="force-desc">People will not argue with the plan. They nod in the meeting and quietly do not do it. The initiative dies through inaction, not rejection.</div>
+      </div>
+    </div>
+
+    <div class="punchline">
+      <div class="punchline-text">"95% of what looks like 'the team is not executing' is actually 'the system makes it rational not to execute.'"</div>
+      <div class="punchline-close">That is the gap Scientific Execution closes.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Panel 4: What Becomes Possible -->
+<section id="panel-4" class="panel" data-act="1">
+  <div class="container">
+    <p class="section-label">What Becomes Possible</p>
+    <h2 class="section-headline">Your R&amp;D already works this way.</h2>
+
+    <p class="body-text">When your lab has a hypothesis, it does not wait 12 months hoping someone gets to it. It assigns a team, runs the experiment in weeks, measures the result, and decides: scale it or change the approach. That discipline is why your products are strong. Now imagine the business side running with the same scientific discipline:</p>
+
+    <div class="scenario-list">
+      <div class="scenario-item">
+        <div class="scenario-before">8 months of "we should enter that market"</div>
+        <div class="scenario-arrow">↓ Scientific Execution</div>
+        <div class="scenario-after">3 test iterations in 90 days. By month 4, you know exactly which buyer segment responds, what the conversion rate is, and whether to scale. Your team has real data, not assumptions.</div>
+      </div>
+      <div class="scenario-item">
+        <div class="scenario-before">Everyone agrees in the meeting. Nobody does it.</div>
+        <div class="scenario-arrow">↓ Scientific Execution</div>
+        <div class="scenario-after">Handoffs redesigned in week 3. Cycle time drops by day 30. Your dispatch capacity increases without adding staff.</div>
+      </div>
+      <div class="scenario-item">
+        <div class="scenario-before">New revenue stream stuck at "someday" for 18 months</div>
+        <div class="scenario-arrow">↓ Scientific Execution</div>
+        <div class="scenario-after">Results visible in the first 2 iterations. Momentum builds. The team that was losing confidence starts seeing what is working.</div>
+      </div>
+    </div>
+
+    <div class="number-feature">
+      <p class="body-text">You are growing at 25% CAGR. That is strong. But your teams already have the ideas, the capabilities, and the market understanding for 35%. The gap between 25% and 35% is not more ideas or more people. It is the execution system for the initiatives you already have. That 10% gap compounds.</p>
+      <div class="number-comparison">
+        <span class="number-large">₹300Cr</span>
+        <span class="number-vs">vs</span>
+        <span class="number-large dim">₹400Cr</span>
+      </div>
+      <div class="number-context">In 3 years, the 10% execution gap is the difference between ₹300Cr and ₹400Cr.</div>
+      <div class="proof-link">Both were ₹200Cr+ R&amp;D-driven companies. This is not hypothetical.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     ACT 2 — THE PROOF
+     ════════════════════════════════════ -->
+<div class="act-divider">
+  <div class="container">
+    <div class="act-label">Act 2 — The Proof</div>
+  </div>
+</div>
+
+<!-- Panel 5: 5-Step Method -->
+<section id="panel-5" class="panel" data-act="2">
+  <div class="container">
+    <p class="section-label">What DT Does</p>
+    <h2 class="section-headline">Scientific Execution — the 5-step method.</h2>
+
+    <p class="body-text">The toughest part with new initiatives is the starting problem. After 2-3 iterations, the ambiguity clears and your team runs it as routine. But those first iterations need a designed system — the same discipline your R&amp;D uses.</p>
+
+    <!-- SVG 3: 5-Step Method -->
+    <div class="svg-wrapper">
+      <svg viewBox="0 0 340 380" xmlns="http://www.w3.org/2000/svg" role="img"
+           aria-label="5-step Scientific Execution method flowing vertically: Diagnose, Design, Test, Measure, Iterate — with a green loop arrow from Iterate back to Test showing the iteration cycle.">
+
+        <!-- Step 1: Diagnose — y=0 -->
+        <rect x="70" y="0" width="160" height="48" rx="6" fill="#0033ff"/>
+        <text x="150" y="29" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Diagnose</text>
+
+        <!-- Arrow 1→2 -->
+        <line x1="150" y1="48" x2="150" y2="70" stroke="#cccccc" stroke-width="1.5"/>
+        <polygon points="150,74 146,65 154,65" fill="#cccccc"/>
+
+        <!-- Step 2: Design — y=74 -->
+        <rect x="70" y="74" width="160" height="48" rx="6" fill="#0033ff"/>
+        <text x="150" y="103" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Design</text>
+
+        <!-- Arrow 2→3 -->
+        <line x1="150" y1="122" x2="150" y2="144" stroke="#cccccc" stroke-width="1.5"/>
+        <polygon points="150,148 146,139 154,139" fill="#cccccc"/>
+
+        <!-- Step 3: Test — y=148 -->
+        <rect x="70" y="148" width="160" height="48" rx="6" fill="#0033ff"/>
+        <text x="150" y="177" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Test</text>
+
+        <!-- Arrow 3→4 -->
+        <line x1="150" y1="196" x2="150" y2="218" stroke="#cccccc" stroke-width="1.5"/>
+        <polygon points="150,222 146,213 154,213" fill="#cccccc"/>
+
+        <!-- Step 4: Measure — y=222 -->
+        <rect x="70" y="222" width="160" height="48" rx="6" fill="#0033ff"/>
+        <text x="150" y="251" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Measure</text>
+
+        <!-- Arrow 4→5 -->
+        <line x1="150" y1="270" x2="150" y2="292" stroke="#cccccc" stroke-width="1.5"/>
+        <polygon points="150,296 146,287 154,287" fill="#cccccc"/>
+
+        <!-- Step 5: Iterate — y=296 -->
+        <rect x="70" y="296" width="160" height="48" rx="6" fill="#0033ff"/>
+        <text x="150" y="325" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Iterate</text>
+
+        <!-- Loop arrow: right side of Iterate → up → right side of Test -->
+        <!-- Right of Iterate: (230, 320). Right of Test: (230, 172). -->
+        <path d="M 230,320 L 268,320 L 268,172 L 234,172"
+              stroke="#2e7d32" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+        <!-- Arrowhead pointing left at (234, 172) into Test box -->
+        <polygon points="230,172 240,167 240,177" fill="#2e7d32"/>
+
+        <!-- Loop label -->
+        <text x="278" y="252" font-family="'DM Sans', sans-serif" font-size="9.5" font-weight="600" fill="#2e7d32" text-anchor="start"
+              transform="rotate(-90, 278, 252)">iterate until routine</text>
+      </svg>
+    </div>
+
+    <div class="steps-list">
+      <div class="step-item">
+        <div class="step-connector"><div class="step-dot"></div><div class="step-line"></div></div>
+        <div>
+          <div class="step-name">1 — Diagnose before acting</div>
+          <div class="step-desc">We do not start with a plan. We start with a diagnosis. Which initiatives are stuck? Why — which of the five forces is the actual cause? A pharma company thought their dispatch problem was a people problem. It was a handoff problem between three departments. The diagnosis took one week. The fix took three.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-connector"><div class="step-dot"></div><div class="step-line"></div></div>
+        <div>
+          <div class="step-name">2 — Design the implementation</div>
+          <div class="step-desc">Every initiative gets: who does what this week, who reviews it, how we measure whether it happened — not whether it worked, whether it HAPPENED. You cannot know if an approach works until the team actually does it. Most companies track results. We track activity first.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-connector"><div class="step-dot"></div><div class="step-line"></div></div>
+        <div>
+          <div class="step-name">3 — Test small, then scale</div>
+          <div class="step-desc">No initiative gets full commitment on day one. If the hypothesis is "our product can sell in the Middle East" — the test is not a ₹20L marketing campaign. The test is 10 calls to specific buyers in 2 weeks. If 3 out of 10 show interest, scale to 50. If 0 out of 10, change the approach before spending more.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-connector"><div class="step-dot"></div><div class="step-line"></div></div>
+        <div>
+          <div class="step-name">4 — Measure what the team DID</div>
+          <div class="step-desc">If the sales team was supposed to call 20 prospects this week and called 5, that shows up in week 2 — not in the Q3 review. This is how you catch silent non-execution early. Most companies discover it 3 months late.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-connector"><div class="step-dot"></div></div>
+        <div>
+          <div class="step-name">5 — Iterate until it becomes routine</div>
+          <div class="step-desc">After 2-3 cycles, the ambiguity clears. The team knows what to do. The reviews are habitual. The initiative moves from "new and unclear" to "we know how to run this." That is when DT exits. The system stays.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Panel 6: Proof with Numbers -->
+<section id="panel-6" class="panel" data-act="2">
+  <div class="container">
+    <p class="section-label">Proof — With Numbers</p>
+    <h2 class="section-headline">Two companies. Results in weeks.</h2>
+
+    <div class="proof-stories">
+      <div class="proof-story">
+        <div class="proof-company">Pharma Company — ₹200Cr+ · NASA scientist founder · Products in 60+ countries</div>
+        <div class="proof-result">3 days → 1 day</div>
+        <p class="proof-narrative">The purchase-to-dispatch cycle was stuck at 3 days for months. Every department was doing their part correctly.</p>
+        <p class="proof-narrative"><strong>Structural cause:</strong> Three handoff points between departments where nobody owned the transition. Each department completed their step and waited for the next to claim it.</p>
+        <p class="proof-narrative"><strong>What DT did:</strong> Mapped the actual flow (not the SOP), identified the three waiting points, redesigned who hands off to whom and when.</p>
+        <p class="proof-narrative">At their dispatch volume, this recovered 2 additional days of capacity per cycle — across hundreds of cycles per year. No additional staff. Diagnosis: 1 week. Fix: 3 weeks.</p>
+      </div>
+
+      <div class="proof-story">
+        <div class="proof-company">Biotech Company — Award-winning scientist founder · Operations in 60 countries</div>
+        <div class="proof-result">₹4Cr in new revenue</div>
+        <p class="proof-narrative">The sales team attended global expos and collected good leads. Leads went cold — not because the team was lazy, but because nobody had designed the sequence after the expo.</p>
+        <p class="proof-narrative"><strong>Structural cause:</strong> No defined process for follow-up. Who contacts them? When? How many times? What do they say? Leads decayed because nobody owned the handoff from expo to pipeline.</p>
+        <p class="proof-narrative"><strong>What DT did:</strong> Built the sequence — first contact at the expo, follow-up within 48 hours, specific questions at each stage, clear criteria for when to involve a senior person. After 2 iterations, conversion changed.</p>
+        <p class="proof-narrative"><strong>Result:</strong> 350 qualified leads and ~₹4Cr in new revenue from markets they were not reaching before. The team now runs this process themselves.</p>
+      </div>
+    </div>
+
+    <div class="proof-close">
+      Both started as single initiatives. The pharma company's initiative was stuck for months — moved in weeks. The biotech company's revenue from expos was flat for years — changed in 2 iterations. If your question is "can this work across multiple initiatives at once?" — the pilot is where we prove that, in your company, with your initiatives. We would rather earn that proof than claim it.
+    </div>
+  </div>
+</section>
+
+<!-- Panel 7: The People -->
+<section id="panel-7" class="panel" data-act="2">
+  <div class="container">
+    <p class="section-label">The People</p>
+    <h2 class="section-headline">What we do in your company.</h2>
+
+    <div class="team-grid">
+      <div class="team-member">
+        <div class="member-name">Tarun Ayitam</div>
+        <div class="member-title">CEO, DeepThought</div>
+        <div class="member-role">
+          <span class="role-label">In your company</span>
+          Leads the diagnosis. Interviews your leadership team and department heads, studies your processes, identifies which of the five forces is causing each initiative to stall — then designs the weekly reviews, activity measurement, and iteration cycles for each one.
+        </div>
+        <details class="member-creds">
+          <summary>Credentials &amp; background</summary>
+          <div class="creds-content">
+            IISER Pune — dual M.S. and B.S. in Mathematics &amp; Theoretical Computer Science. Research with Dr. Vijay Bhatkar and Prof. R. Ramanujam (IMSc Chennai). KVPY Research Fellow. IAS Summer Research Fellow (IIT Hyderabad). Madhava Mathematics Competition — 2nd rank nationally (NBHM, Govt of India). TEDx Speaker.<br><br>
+            15 years building the Scientific Execution method — from research in school classrooms (Sciensation Society, 2011) to implementations across 32+ companies. Designed the PDGMS platform: 150 tested hypotheses encoded into the software. Built ₹65L ARR with zero salespeople.
+          </div>
+        </details>
+      </div>
+
+      <div class="team-member">
+        <div class="member-name">Gopala Krishna</div>
+        <div class="member-title">President, DeepThought</div>
+        <div class="member-role">
+          <span class="role-label">In your company</span>
+          Assesses your operations, finances, and commercial reality before the pilot begins. Has worked with ₹50Cr–₹500Cr companies for 30 years — knows what is realistic at your scale and what is not.
+        </div>
+        <details class="member-creds">
+          <summary>Credentials &amp; background</summary>
+          <div class="creds-content">
+            Former AVP, BASIX Consulting. Former AVP, Sathguru Management Consultants. President, IMCI Hyderabad Chapter. Visiting Faculty, TISS Hyderabad. Cornell University — coordinated 5 global programs in agribusiness and biotechnology management.<br><br>
+            30+ years management consulting. Projects with World Bank, Asian Development Bank, USAID, UNDP, KfW, GIZ, ICICI, EXIM Bank, SIDBI. Strategic planning, value chain integration, business plans for SMEs and agri-enterprises, financial restructuring, technology transfer.
+          </div>
+        </details>
+      </div>
+
+      <div class="team-member">
+        <div class="member-name">Yugandhar Reddy</div>
+        <div class="member-title">COO &amp; Chief Mentor, DeepThought</div>
+        <div class="member-role">
+          <span class="role-label">In your company</span>
+          Owns delivery quality. If DT places an operator inside your business, Yugandhar ensures they produce results, not just reports.
+        </div>
+        <details class="member-creds">
+          <summary>Credentials &amp; background</summary>
+          <div class="creds-content">
+            Former Global Delivery Head, Future Focus InfoTech. Former School Director, Oakridge Bachupally. Founder, VREAP — rural entrepreneurship and rural economy development.
+          </div>
+        </details>
+      </div>
+
+      <div class="team-member">
+        <div class="member-name">Hariharan Anand</div>
+        <div class="member-title">CTO &amp; Tech Mentor, DeepThought</div>
+        <div class="member-role">
+          <span class="role-label">In your company</span>
+          Sets up PDGMS for your business. Connects it to your existing systems so the data your team already enters feeds into the initiative tracking automatically.
+        </div>
+        <details class="member-creds">
+          <summary>Credentials &amp; background</summary>
+          <div class="creds-content">
+            3 decades across Technology and Product Management — SaaS, Manufacturing, Healthcare, Services.
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Panel 8: How It Works -->
+<section id="panel-8" class="panel" data-act="2">
+  <div class="container">
+    <p class="section-label">How It Works In Practice</p>
+    <h2 class="section-headline">One week is one iteration cycle.</h2>
+
+    <p class="body-text"><strong>PDGMS</strong> is the software your initiatives run on. Your ERP tracks operations. Your CRM tracks customers. PDGMS tracks the new initiatives those systems were not built for: what was planned this week, what got done, what stalled, and why.</p>
+
+    <div class="rhythm-list">
+      <div class="rhythm-item">
+        <div class="rhythm-day">Monday</div>
+        <div class="rhythm-action">Review last week's activity data on PDGMS with department heads. Which teams did what they committed to? Where did things slip? Why? This is diagnosis — not blame, but root cause.</div>
+      </div>
+      <div class="rhythm-item">
+        <div class="rhythm-day">Tue – Thu</div>
+        <div class="rhythm-action">The team works the plan. If something is blocked, the root cause is identified and fixed that day — not discovered in next month's review. One iteration cycle: 5 days.</div>
+      </div>
+      <div class="rhythm-item">
+        <div class="rhythm-day">Friday</div>
+        <div class="rhythm-action">Leadership view updated on PDGMS. The MD sees: these 2 initiatives moved forward, this 1 stalled because of a specific reason, here is what we are doing about it next week.</div>
+      </div>
+    </div>
+
+    <p class="body-text" style="color: var(--dt-textMuted);">Who runs this day-to-day depends on your company. If you have someone internal who can own the weekly cycle, DT trains them and PDGMS supports them. If you need someone dedicated, DT can place an operator inside your business — reports to your leadership, works with your department heads, does not direct anyone. Either way, the method and the platform stay.</p>
+
+    <div class="isolated-line">The person is not the system.</div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     ACT 3 — THE CLOSE
+     ════════════════════════════════════ -->
+<div class="act-divider">
+  <div class="container">
+    <div class="act-label">Act 3 — The Close</div>
+  </div>
+</div>
+
+<!-- Panel 9: The Pilot -->
+<section id="panel-9" class="panel" data-act="3">
+  <div class="container">
+    <p class="section-label">The Pilot</p>
+    <h2 class="section-headline">Let's get one initiative started.</h2>
+
+    <p class="body-text">Pick your 2 most promising initiatives — something you already validated both technically and in terms of market potential.</p>
+
+    <div class="pilot-numbers">
+      <div class="pilot-number">
+        <span class="num">90</span>
+        <span class="label">days</span>
+      </div>
+      <div class="pilot-number">
+        <span class="num">6 – 8</span>
+        <span class="label">cycles</span>
+      </div>
+      <div class="pilot-number">
+        <span class="num">₹5L</span>
+        <span class="label">investment</span>
+      </div>
+    </div>
+
+    <div class="binary-outcome">
+      <div class="outcome-label">Binary outcome — either way, you know</div>
+      <div class="outcome-item">
+        <span class="outcome-icon success">✓</span>
+        <span class="outcome-text">The initiative produces results. You see what ₹30-50L in new revenue looks like when the implementation is running. We talk about the rest of the portfolio.</span>
+      </div>
+      <div class="outcome-item">
+        <span class="outcome-icon data">→</span>
+        <span class="outcome-text">The initiative doesn't move. You know exactly why it did not and what would need to change. You have spent ₹5L. You have data, not assumptions.</span>
+      </div>
+    </div>
+
+    <p class="body-text">After the pilot, the Scientific Execution system stays. The weekly reviews, the activity measurement, the iteration cycles — all carry over to the next initiative. You do not start from scratch. This is not a one-time fix. It is how your company runs new initiatives from now on.</p>
+
+    <p class="body-text" style="font-weight: 600; color: var(--dt-text);">That is how your R&amp;D works. The pilot tests whether Scientific Execution can make your business initiatives work the same way.</p>
+  </div>
+</section>
+
+<!-- Panel 10: Emotional Close + CTA -->
+<section id="panel-10" class="panel" data-act="3">
+  <div class="container">
+    <h2 class="close-headline">Your R&amp;D built the products.<br>Scientific Execution makes the business around them work.</h2>
+
+    <p class="close-para">You invested years in R&amp;D to create real customer value. We invested 15 years in R&amp;D to make business execution scientific. When both work together — strong products and disciplined execution — your company meets the targets your R&amp;D makes possible.</p>
+
+    <div class="cta-block" id="main-cta">
+      <div class="cta-offer-label">Start here</div>
+      <div class="cta-offer">One conversation. 30 minutes. No commitment.</div>
+      <div class="cta-body">Tarun will ask you about your Track 2 initiatives and walk you through which of the five structural forces applies to your situation. You will walk away with a diagnosis you can use — whether or not you work with DT.</div>
+      <div class="cta-contact">
+        <span class="cta-name">Tarun Ayitam — CEO, DeepThought</span>
+        <a href="mailto:tarun@deepthought.education" class="cta-email-link">tarun@deepthought.education</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Floating CTA -->
+<div id="floating-cta" role="complementary" aria-label="Book a 30-minute diagnosis">
+  <div class="floating-cta-text">
+    <strong>30-minute diagnosis</strong>
+    <span>Book a conversation with Tarun</span>
+  </div>
+  <a href="mailto:tarun@deepthought.education" class="floating-cta-btn">Write to Tarun ↗</a>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var floatingCta = document.getElementById('floating-cta');
+  var panel2 = document.getElementById('panel-2');
+  var panel10 = document.getElementById('panel-10');
+
+  var pastPanel2 = false;
+  var panel10InView = false;
+
+  function syncCta() {
+    if (panel10InView) {
+      floatingCta.classList.remove('visible');
+    } else if (pastPanel2) {
+      floatingCta.classList.add('visible');
+    } else {
+      floatingCta.classList.remove('visible');
+    }
+  }
+
+  // Show floating CTA once user has scrolled past the top of panel-2
+  var panel2Observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      // Mark as past panel-2 when it has started scrolling out of view at the top
+      pastPanel2 = entry.boundingClientRect.top < window.innerHeight * 0.5;
+      syncCta();
+    });
+  }, { threshold: [0, 0.1, 0.5, 1] });
+
+  // Hide floating CTA when panel-10 (with its own full CTA) enters view
+  var panel10Observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      panel10InView = entry.isIntersecting;
+      syncCta();
+    });
+  }, { threshold: 0.1 });
+
+  if (panel2) panel2Observer.observe(panel2);
+  if (panel10) panel10Observer.observe(panel10);
+
+  // ── Scroll progress bar ──
+  var fill1 = document.getElementById('fill-1');
+  var fill2 = document.getElementById('fill-2');
+  var fill3 = document.getElementById('fill-3');
+
+  function getPanelBounds(ids) {
+    var els = ids.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    if (!els.length) return null;
+    var first = els[0];
+    var last = els[els.length - 1];
+    return {
+      top: first.offsetTop,
+      bottom: last.offsetTop + last.offsetHeight
+    };
+  }
+
+  var act1Ids = ['panel-1', 'panel-2', 'panel-3', 'panel-4'];
+  var act2Ids = ['panel-5', 'panel-6', 'panel-7', 'panel-8'];
+  var act3Ids = ['panel-9', 'panel-10'];
+
+  function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+  function actProgress(bounds) {
+    if (!bounds) return 0;
+    var midpoint = window.scrollY + window.innerHeight * 0.4;
+    return clamp((midpoint - bounds.top) / (bounds.bottom - bounds.top), 0, 1);
+  }
+
+  var bounds1, bounds2, bounds3;
+  function cacheBounds() {
+    bounds1 = getPanelBounds(act1Ids);
+    bounds2 = getPanelBounds(act2Ids);
+    bounds3 = getPanelBounds(act3Ids);
+  }
+
+  function updateProgress() {
+    var p1 = actProgress(bounds1);
+    var p2 = actProgress(bounds2);
+    var p3 = actProgress(bounds3);
+    if (fill1) fill1.style.width = (p1 * 100) + '%';
+    if (fill2) fill2.style.width = (p2 * 100) + '%';
+    if (fill3) fill3.style.width = (p3 * 100) + '%';
+  }
+
+  cacheBounds();
+  updateProgress();
+
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', function () { cacheBounds(); updateProgress(); }, { passive: true });
+}());
+</script>
+
+</body>
+</html>
